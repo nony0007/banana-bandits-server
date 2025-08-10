@@ -5,8 +5,10 @@ import { Server } from 'socket.io';
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: '*', methods: ['GET','POST'] }
+  path: '/socket.io',
+  cors: { origin: '*', methods: ['GET','POST'], allowedHeaders: ['*'], credentials: false }
 });
+
 
 // simple health
 app.get('/', (_,res)=>res.send('Banana Bandits server OK'));
