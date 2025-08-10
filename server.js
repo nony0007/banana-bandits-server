@@ -4,22 +4,28 @@ import { Server } from 'socket.io';
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  path: '/socket.io',
-  cors: { origin: '*', methods: ['GET','POST'], allowedHeaders: ['*'], credentials: false }
-});
 
-
-// simple health
+// health
 app.get('/', (_,res)=>res.send('Banana Bandits server OK'));
 
-const players = new Map(); // id -> {id,name,x,z,rotY}
-let bananas = []; // {id,x,z,takenBy:null}
+// Socket.IO config
+const io = new Server(server, {
+  path: '/socket.io',
+  cors: {
+    origin: '*',
+    methods: ['GET','POST'],
+    allowedHeaders: ['*'],
+    credentials: false
+  }
+});
+
+const players = new Map();
+let bananas = [];
 
 function spawnBananas(n=35){
   bananas = [];
   for(let i=0;i<n;i++){
-    const r = 180 * Math.sqrt(Math.random()); // denser near center
+    const r = 180 * Math.sqrt(Math.random());
     const a = Math.random()*Math.PI*2;
     const x = Math.cos(a)*r;
     const z = Math.sin(a)*r;
@@ -34,9 +40,7 @@ io.on('connection', (socket)=>{
   socket.on('join', ({name})=>{
     const p = {id, name: String(name||'Player').slice(0,16), x: 0, z: 0, rotY: 0};
     players.set(id, p);
-    // send initial world
     socket.emit('init', { players: Object.fromEntries(players), bananas });
-    // announce to others
     socket.broadcast.emit('playerJoined', p);
   });
 
